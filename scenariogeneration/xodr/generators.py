@@ -984,20 +984,22 @@ def create_junction(junction_roads, id, roads, name="my junction"):
             jr, get_road_by_id(roads, jr.successor.element_id)
         )
 
-        _create_junction_links(
-            conne1,
-            len(jr.lanes.lanesections[-1].rightlanes),
-            -1,
-            sign,
-            to_offset=jr.lane_offset_suc,
-        )
-        _create_junction_links(
-            conne1,
-            len(jr.lanes.lanesections[-1].leftlanes),
-            1,
-            sign,
-            to_offset=jr.lane_offset_suc,
-        )
+        if jr.successor.contact_point == ContactPoint.start:
+            _create_junction_links(
+                conne1,
+                len(jr.lanes.lanesections[-1].rightlanes),
+                -1,
+                sign,
+                to_offset=jr.lane_offset_suc,
+            )
+        else:
+            _create_junction_links(
+                conne1,
+                len(jr.lanes.lanesections[-1].leftlanes),
+                1,
+                sign,
+                to_offset=jr.lane_offset_suc,
+            )
         junc.add_connection(conne1)
 
         # handle predecessor lanes
@@ -1005,21 +1007,23 @@ def create_junction(junction_roads, id, roads, name="my junction"):
         _, sign, _ = _get_related_lanesection(
             jr, get_road_by_id(roads, jr.predecessor.element_id)
         )
-        _create_junction_links(
-            conne2,
-            len(jr.lanes.lanesections[0].rightlanes),
-            -1,
-            sign,
-            from_offset=jr.lane_offset_pred,
-        )
-        _create_junction_links(
-            conne2,
-            len(jr.lanes.lanesections[0].leftlanes),
-            1,
-            sign,
-            from_offset=jr.lane_offset_pred,
-        )
-        junc.add_connection(conne2)
+        if jr.predecessor.contact_point == ContactPoint.start:
+            _create_junction_links(
+                conne2,
+                len(jr.lanes.lanesections[0].rightlanes),
+                -1,
+                sign,
+                from_offset=jr.lane_offset_pred,
+            )
+        else:
+            _create_junction_links(
+                conne2,
+                len(jr.lanes.lanesections[0].leftlanes),
+                1,
+                sign,
+                from_offset=jr.lane_offset_pred,
+            )
+            junc.add_connection(conne2)
     return junc
 
 
